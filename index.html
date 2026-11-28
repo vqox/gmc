@@ -250,7 +250,7 @@
 
     <div class="result-header">
       <span class="count" id="resultCount">0 countries</span>
-      <span class="hint">underscore _ matches any single character</span>
+      <span class="hint">wildcards must cover the whole name</span>
     </div>
 
     <div class="country-grid" id="countryGrid">
@@ -285,7 +285,7 @@
         "Russia", "Rwanda", "Saint Lucia", "Samoa", "San Marino", "Saudi Arabia", "Senegal", "Serbia",
         "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia",
         "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden",
-        "Switzerland", "Syria", "Taiwan","Tajikistan", "Tanzania", "Thailand", "Togo", "Tonga",
+        "Switzerland", "Syria", "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Togo", "Tonga",
         "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu", "Uganda", "Ukraine",
         "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu",
         "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe", "Antigua", "Cabo Verde"
@@ -315,10 +315,13 @@
       // `_` → `.` (any single char)
       // everything else → literal (escaped if regex-special)
       //
-      // If the pattern contains wildcards (_), anchor to START:
-      //   "_z_r"  → /^.z.r/i   → matches only names starting with ?z?r (Azerbaijan)
-      // If it's plain text, leave unanchored:
-      //   "republic" → /republic/i → matches anywhere (Czech Republic, Dominican Republic)
+      // Wildcard pattern → must match the ENTIRE country name (^...$)
+      //   "_z_r"       → /^.z.r$/        → nothing (no 4-letter country)
+      //   "_z_r______" → /^.z.r......$/  → Azerbaijan
+      //   "___a__"     → /^...a..$/      → Guyana only
+      //
+      // Plain text → unanchored, matches anywhere
+      //   "republic"   → /republic/i     → Czech Republic, Dominican Republic
       function patternToRegex(pattern) {
         if (pattern.trim() === '') {
           return /.*/i; // empty → match everything
@@ -336,7 +339,7 @@
         }
 
         if (pattern.includes('_')) {
-          return new RegExp('^' + regexStr, 'i');
+          return new RegExp('^' + regexStr + '$', 'i');
         }
         return new RegExp(regexStr, 'i');
       }
